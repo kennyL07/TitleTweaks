@@ -13,7 +13,5 @@
   "title-tweaks.title-opacity": "Title Opacity",
   "title-tweaks.title-opacity.description": "Set the opacity for titles.",
   "title-tweaks.remove-text-shadow": "Remove Text Shadow",
-  "title-tweaks.remove-text-shadow.description": "Removes the text shadow from titles.",
-  "title-tweaks.clear-on-disconnect": "Clear on Disconnect",
-  "title-tweaks.clear-on-disconnect.description": "Fixes a Minecraft bug where titles fail to clear upon disconnecting from a server, potentially leaving a title to be stuck on your screen."
+  "title-tweaks.remove-text-shadow.description": "Removes the text shadow from titles."
 }
