@@ -25,6 +25,7 @@ public class TitleTweaksConfig {
     @SerialEntry public int subtitlePositionOffset = 0;
     @SerialEntry public float titleOpacity = 100F;
     @SerialEntry public boolean removeTextShadow = false;
+    @SerialEntry public boolean clearOnDisconnect = true;
 
     public static Screen configScreen(Screen parent) {
         return YetAnotherConfigLib.create(CONFIG, ((defaults, config, builder) -> builder
@@ -81,6 +82,12 @@ public class TitleTweaksConfig {
                                 .name(Component.translatable("title-tweaks.remove-text-shadow"))
                                 .description(OptionDescription.of(Component.translatable("title-tweaks.remove-text-shadow.description")))
                                 .binding(defaults.removeTextShadow, () -> config.removeTextShadow, newVal -> config.removeTextShadow = newVal)
+                                .controller(TickBoxControllerBuilder::create)
+                                .build())
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.translatable("title-tweaks.clear-on-disconnect"))
+                                .description(OptionDescription.of(Component.translatable("title-tweaks.clear-on-disconnect.description")))
+                                .binding(defaults.clearOnDisconnect, () -> config.clearOnDisconnect, newVal -> config.clearOnDisconnect = newVal)
                                 .controller(TickBoxControllerBuilder::create)
                                 .build())
                         .build())

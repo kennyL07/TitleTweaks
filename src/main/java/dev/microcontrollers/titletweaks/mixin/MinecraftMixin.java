@@ -1,5 +1,6 @@
 package dev.microcontrollers.titletweaks.mixin;
 
+import dev.microcontrollers.titletweaks.config.TitleTweaksConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,6 +19,6 @@ public class MinecraftMixin {
 
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("HEAD"))
     private void clearTitles(Screen nextScreen, CallbackInfo ci) {
-        gui.clear();
+        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) gui.clear();
     }
 }
