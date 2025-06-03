@@ -1,0 +1,3 @@
+- Fix MixinSquared crash
+- Add Feather, LabyMod, and Lunar to breaks list
+- Drop 1.20.x support

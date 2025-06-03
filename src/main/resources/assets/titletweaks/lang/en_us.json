@@ -1,4 +1,5 @@
 {
+  "modmenu.descriptionTranslation.examplemod": "${description}",
   "title-tweaks.title-tweaks": "Title Tweaks",
   "title-tweaks.disable-titles": "Disable Titles",
   "title-tweaks.disable-titles.description": "Remove titles entirely.",
