@@ -25,22 +25,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Gui.class)
 public class GuiMixin {
-    @Shadow
-    private Component title;
-    @Shadow
-    private Component subtitle;
-    @Unique
+    @Shadow private Component title;
+    @Shadow private Component subtitle;
 
     // from Easeify
-    @ModifyExpressionValue(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"))
+    @ModifyExpressionValue(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"))
     private int disableTitles(int value) {
         if (TitleTweaksConfig.CONFIG.instance().disableTitles) return 0;
         else return value;
     }
 
     // from Easeify
-    @Inject(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0, shift = At.Shift.AFTER))
-    private void modifyTitleScale(GuiGraphics guiGraphics, /*? if >=1.21 {*/ DeltaTracker deltaTracker, /*?} else {*/ /*float partialTick, *//*?}*/ CallbackInfo ci) {
+    @Inject(method = "renderTitle", at = @At(value = "INVOKE", target = /*? if >=1.21.6 {*/ "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;" /*?} else {*/ /*"Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V" *//*?}*/, ordinal = 0, shift = At.Shift.AFTER))
+    private void modifyTitleScale(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         // this is a check for MCCIsland's server transition effect
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale && title.toString() != null && !title.toString().equals("literal{\uE000}[style={color=white,font=mcc:gui}]")) {
@@ -49,12 +46,12 @@ public class GuiMixin {
                 titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
             }
         }
-        guiGraphics.pose().scale(titleScale, titleScale, titleScale);
+        guiGraphics.pose().scale(titleScale, titleScale /*? if <1.21.6 {*//*, titleScale *//*?}*/);
     }
 
     // from Easeify
-    @Inject(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 1, shift = At.Shift.AFTER))
-    private void modifySubtitleScale(GuiGraphics guiGraphics, /*? if >=1.21 {*/ DeltaTracker deltaTracker, /*?} else {*/ /*float partialTick, *//*?}*/ CallbackInfo ci) {
+    @Inject(method = "renderTitle", at = @At(value = "INVOKE", target = /*? if >=1.21.6 {*/ "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;" /*?} else {*/ /*"Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V" *//*?}*/, ordinal = 1, shift = At.Shift.AFTER))
+    private void modifySubtitleScale(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
             final float width = Minecraft.getInstance().font.width(subtitle) * 2.0F + 50F; // 50F chosen as padding
@@ -62,32 +59,31 @@ public class GuiMixin {
                 titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
             }
         }
-        guiGraphics.pose().scale(titleScale, titleScale, titleScale);
+        guiGraphics.pose().scale(titleScale, titleScale /*? if <1.21.6 {*//*, titleScale *//*?}*/);
     }
 
-    @ModifyArg(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 2)
+    @ModifyArg(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 2)
     private int modifyOpacity(int value) {
         return (int) (TitleTweaksConfig.CONFIG.instance().titleOpacity / 100F * 255F);
     }
 
-    @ModifyArg(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = /*? if >=1.21 {*/ "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)I" /*?} else {*/ /*"Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I" *//*?}*/, ordinal = /*? if >=1.20.6 {*/ 0 /*?} else {*/ /*1 *//*?}*/), index = 3)
+    @ModifyArg(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)" + /*? if >=1.21.6 {*/ "V" /*?} else {*/ /*"I" *//*?}*/, ordinal = 0), index = 3)
     private int modifyTitleVerticalPosition(int y) {
         return y - TitleTweaksConfig.CONFIG.instance().titlePositionOffset;
     }
 
-    @ModifyArg(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = /*? if >=1.21 {*/ "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)I" /*?} else {*/ /*"Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I" *//*?}*/, ordinal = /*? if >=1.20.6 {*/ 1 /*?} else {*/ /*2 *//*?}*/), index = 3)
+    @ModifyArg(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)" + /*? if >=1.21.6 {*/ "V" /*?} else {*/ /*"I" *//*?}*/, ordinal = 1), index = 3)
     private int modifySubtitleVerticalPosition(int y) {
         return y - TitleTweaksConfig.CONFIG.instance().subtitlePositionOffset;
     }
 
-    @WrapOperation(method = /*? if >=1.20.6 {*/ "renderTitle" /*?} else {*/ /*"render" *//*?}*/, at = @At(value = "INVOKE", target = /*? if >=1.21 {*/ "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)I" /*?} else {*/ /*"Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I" *//*?}*/))
-    private int renderWithoutShadow(GuiGraphics instance, Font font, Component text, int x, int y, /*? if >=1.21 {*/ int xOffset, /*?}*/ int color, Operation<Integer> original, @Local(ordinal = 1) int k) {
+    @WrapOperation(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)" + /*? if >=1.21.6 {*/ "V" /*?} else {*/ /*"I" *//*?}*/))
+    private /*? if >=1.21.6 {*/ void /*?} else {*/ /*int *//*?}*/ renderWithoutShadow(GuiGraphics instance, Font font, Component text, int x, int y, int xOffset, int color, Operation<Integer> original, @Local(ordinal = 1) int k) {
         if (TitleTweaksConfig.CONFIG.instance().removeTextShadow) {
-            //? if >=1.21
             instance.fill(x - 2, y - 2, x + xOffset + 2, y + 9 + 2, k);
-            return instance.drawString(font, text, x, y, color, false);
+            /*? if <1.21.6 {*/ /*return *//*?}*/ instance.drawString(font, text, x, y, color, false);
         }
-        return original.call(instance, font, text, x, y, /*? if >=1.21 {*/ xOffset, /*?}*/ color);
+        else /*? if <1.21.6 {*/ /*return *//*?}*/ original.call(instance, font, text, x, y, xOffset, color);
     }
 
 }

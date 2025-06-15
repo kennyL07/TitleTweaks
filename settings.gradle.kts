@@ -27,8 +27,9 @@ stonecutter {
 		}
 
 		mc("1.21.1", listOf("fabric", "neoforge"))
+		mc("1.21.6", listOf("fabric"))
 
-		vcsVersion = "1.21.1-fabric"
+		vcsVersion = "1.21.6-fabric"
 	}
 }
 

@@ -13,12 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
-    @Shadow
-    @Final
-    public Gui gui;
+    @Shadow @Final public Gui gui;
 
-    @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("HEAD"))
-    private void clearTitles(Screen nextScreen, CallbackInfo ci) {
-        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) gui.clear();
+    @Inject(method = /*? if >=1.21.6 {*/ "disconnect" /*?} else {*/ /*"disconnect(Lnet/minecraft/client/gui/screens/Screen;)V" *//*?}*/, at = @At("HEAD"))
+    private void clearTitles(Screen nextScreen, /*? if >=1.21.6 {*/ boolean bl, /*?}*/ CallbackInfo ci) {
+        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) /*? if >=1.21.6 {*/ gui.clearTitles(); /*?} else {*/ /*gui.clear() *//*?}*/;
     }
 }
