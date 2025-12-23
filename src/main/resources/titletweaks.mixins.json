@@ -3,8 +3,6 @@
   "package": "dev.microcontrollers.titletweaks.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "GuiMixin",
-    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

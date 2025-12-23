@@ -1,20 +1,6 @@
 plugins {
     id("dev.kikugie.stonecutter")
-    id("me.modmuss50.mod-publish-plugin") version "0.8.4"
-}
-stonecutter active "1.21.6-fabric" /* [SC] DO NOT EDIT */
-
-stonecutter registerChiseled tasks.register("chiseledBuild", stonecutter.chiseled) {
-    group = "chiseled"
-    ofTask("build")
+    alias(libs.plugins.publishing)
 }
 
-stonecutter registerChiseled tasks.register("chiseledRunClient", stonecutter.chiseled) {
-    group = "chiseled"
-    ofTask("runClient")
-}
-
-stonecutter registerChiseled tasks.register("chiseledPublishMods", stonecutter.chiseled) {
-    group = "chiseled"
-    ofTask("publishMods")
-}
+stonecutter active "1.21.11" /* [SC] DO NOT EDIT */

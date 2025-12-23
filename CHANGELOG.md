@@ -1,1 +1,2 @@
-- Port to 1.21.6
+- Fix incompatibility with Better Screens
+- Fix broken metadata in Prism Launcher

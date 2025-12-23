@@ -1,16 +1,13 @@
 package dev.microcontrollers.titletweaks.config;
 
-//? if fabric {
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import dev.kikugie.fletching_table.annotation.fabric.Entrypoint;
 
-@Environment(EnvType.CLIENT)
+@Entrypoint("modmenu")
 public class ModMenuIntegration implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
         return TitleTweaksConfig::configScreen;
     }
 }
-//?}

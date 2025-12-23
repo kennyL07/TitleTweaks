@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MinecraftMixin {
     @Shadow @Final public Gui gui;
 
-    @Inject(method = /*? if >=1.21.6 {*/ "disconnect" /*?} else {*/ /*"disconnect(Lnet/minecraft/client/gui/screens/Screen;)V" *//*?}*/, at = @At("HEAD"))
-    private void clearTitles(Screen nextScreen, /*? if >=1.21.6 {*/ boolean bl, /*?}*/ CallbackInfo ci) {
-        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) /*? if >=1.21.6 {*/ gui.clearTitles(); /*?} else {*/ /*gui.clear() *//*?}*/;
+    @Inject(method = "disconnect", at = @At("HEAD"))
+    private void clearTitles(Screen nextScreen, boolean bl, CallbackInfo ci) {
+        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) gui.clearTitles();
     }
 }
