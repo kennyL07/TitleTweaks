@@ -1,2 +1,1 @@
-- Fix incompatibility with Better Screens
-- Fix broken metadata in Prism Launcher
+- Fix incorrect mod description
