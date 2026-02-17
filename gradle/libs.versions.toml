@@ -1,7 +1,7 @@
 [versions]
 
-fabricloader = "0.18.3"
-devauth = "1.2.1"
+fabricloader = "0.18.4"
+devauth = "1.2.2"
 mixinconstraints = "1.1.0"
 mixinsquared = "0.3.3"
 

@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -37,11 +38,13 @@ public class GuiMixin {
     @Inject(method = "renderTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
     private void modifyTitleScale(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
-        // this is a check for MCCIsland's server transition effect
-        if (TitleTweaksConfig.CONFIG.instance().autoTitleScale && title.toString() != null && !title.toString().equals("literal{\uE000}[style={color=white,font=mcc:gui}]")) {
-            final float width = Minecraft.getInstance().font.width(title) * 4.0F + 50F; // 50F chosen as padding
-            if (width > guiGraphics.guiWidth()) {
-                titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
+        if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
+//            System.out.println(title.getString());
+            if (titletweaks$isNormalTitle(title)) {
+                final float width = Minecraft.getInstance().font.width(title) * 4.0F + 50F; // 50F chosen as padding
+                if (width > guiGraphics.guiWidth()) {
+                    titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
+                }
             }
         }
         guiGraphics.pose().scale(titleScale, titleScale);
@@ -84,4 +87,16 @@ public class GuiMixin {
         else original.call(instance, font, text, x, y, xOffset, color);
     }
 
+    // Some servers use titles as a black-out fade transition effect, this is a best guess as to when it may be something actually worth scaling
+    @Unique
+    private boolean titletweaks$isNormalTitle(Component titleComponent) {
+        String text = titleComponent.getString();
+        if (text.isEmpty()) return true;
+
+        char c = text.charAt(0);
+        boolean isCustomIcon = (c >= '\uE000' && c <= '\uF8FF');
+
+        // length 2 cuz idk
+        return !(isCustomIcon && text.length() <= 2);
+    }
 }

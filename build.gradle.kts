@@ -26,7 +26,7 @@ class Dependencies {
 }
 
 class McData {
-    val version = property("mod.mc_version")
+    val version = stonecutter.current.version
     val dep = property("mod.mc_dep").toString()
 }
 
@@ -107,13 +107,13 @@ dependencies {
     })
 
     modImplementation(libs.fabricloader)
-    // modRuntimeOnly(libs.devauth)
+    modRuntimeOnly(libs.devauth)
     include(implementation(libs.mixinconstraints.get())!!)!!
     include(implementation(annotationProcessor(libs.mixinsquared.get())!!)!!)
 
     modImplementation("net.fabricmc.fabric-api:fabric-api:${deps.fabricApiVersion}+${mc.version}")
-    modImplementation(fletchingTable.modrinth("yacl", "${mc.version}", "fabric"))
-    modImplementation(fletchingTable.modrinth("modmenu", "${mc.version}", "fabric"))
+    modImplementation(fletchingTable.modrinth("yacl", mc.version, "fabric"))
+    modImplementation(fletchingTable.modrinth("modmenu", mc.version, "fabric"))
 
     // Required for YACL when gotten through Modrinth
     modRuntimeOnly("org.quiltmc.parsers:json:0.3.1")
