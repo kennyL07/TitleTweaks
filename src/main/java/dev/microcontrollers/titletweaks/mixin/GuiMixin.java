@@ -37,11 +37,12 @@ public class GuiMixin {
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
     private void modifyTitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
-        // this is a check for MCCIsland's server transition effect
-        if (TitleTweaksConfig.CONFIG.instance().autoTitleScale && title.toString() != null && !title.toString().equals("literal{\uE000}[style={color=white,font=mcc:gui}]")) {
-            final float width = Minecraft.getInstance().font.width(title) * 4.0F + 50F; // 50F chosen as padding
-            if (width > graphics.guiWidth()) {
-                titleScale = (graphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
+        if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
+            if (titletweaks$isNormalTitle(title)) {
+                final float width = Minecraft.getInstance().font.width(title) * 4.0F + 50F; // 50F chosen as padding
+                if (width > guiGraphics.guiWidth()) {
+                    titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
+                }
             }
         }
         graphics.pose().scale(titleScale, titleScale);
@@ -82,6 +83,19 @@ public class GuiMixin {
             instance.text(font, str, textX, textY, textColor, false);
         }
         else original.call(instance, font, str, textX, textY, textWidth, textColor);
+    }
+
+    // Some servers use titles as a black-out fade transition effect, this is a best guess as to when it may be something actually worth scaling
+    @Unique
+    private boolean titletweaks$isNormalTitle(Component titleComponent) {
+        String text = titleComponent.getString();
+        if (text.isEmpty()) return true;
+
+        char c = text.charAt(0);
+        boolean isCustomIcon = (c >= '\uE000' && c <= '\uF8FF');
+
+        // length 2 cuz idk
+        return !(isCustomIcon && text.length() <= 2);
     }
 
 }
