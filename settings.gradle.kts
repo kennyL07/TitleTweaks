@@ -9,15 +9,13 @@ pluginManagement {
 }
 
 plugins {
-    id("dev.kikugie.stonecutter") version "0.7.10"
+	id("dev.kikugie.stonecutter") version "0.9"
 }
 
 stonecutter {
-    create(rootProject) {
-        versions("1.21.11")
-
-        vcsVersion = "1.21.11"
-    }
+	create(rootProject) {
+		versions("26.1-pre-2")
+	}
 }
 
 dependencyResolutionManagement {

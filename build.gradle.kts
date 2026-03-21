@@ -26,7 +26,7 @@ class Dependencies {
 }
 
 class McData {
-    val version = property("mod.mc_version")
+    val version = stonecutter.current.version
     val dep = property("mod.mc_dep").toString()
 }
 
@@ -81,7 +81,6 @@ repositories {
         filter { groups.forEach(::includeGroup) }
     }
 
-    maven("https://maven.parchmentmc.org") // Parchment
     maven("https://maven.isxander.dev/releases") // YACL
     maven("https://thedarkcolour.github.io/KotlinForForge") // Kotlin for Forge - required by YACL
     maven("https://maven.terraformersmc.com") // Mod Menu
@@ -95,29 +94,18 @@ repositories {
 dependencies {
     minecraft("com.mojang:minecraft:${mc.version}")
 
-    @Suppress("UnstableApiUsage")
-    mappings(loom.layered {
-        // Mojmap mappings
-        officialMojangMappings()
-
-        // Parchment mappings (it adds parameter mappings & javadoc)
-        optionalProp("deps.parchment_version") {
-            parchment("org.parchmentmc.data:parchment-${mc.version}:$it@zip")
-        }
-    })
-
-    modImplementation(libs.fabricloader)
-    // modRuntimeOnly(libs.devauth)
+    implementation(libs.fabricloader)
+    runtimeOnly(libs.devauth)
     include(implementation(libs.mixinconstraints.get())!!)!!
     include(implementation(annotationProcessor(libs.mixinsquared.get())!!)!!)
 
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${deps.fabricApiVersion}+${mc.version}")
-    modImplementation(fletchingTable.modrinth("yacl", "${mc.version}", "fabric"))
-    modImplementation(fletchingTable.modrinth("modmenu", "${mc.version}", "fabric"))
+    implementation("net.fabricmc.fabric-api:fabric-api:${deps.fabricApiVersion}+26.1") //  TODO: revert
+    implementation(fletchingTable.modrinth("yacl", "26.1-pre-1", "fabric")) //  TODO: revert
+    implementation(fletchingTable.modrinth("modmenu", mc.version, "fabric"))
 
     // Required for YACL when gotten through Modrinth
-    modRuntimeOnly("org.quiltmc.parsers:json:0.3.1")
-    modRuntimeOnly("org.quiltmc.parsers:gson:0.3.1")
+    runtimeOnly("org.quiltmc.parsers:json:0.3.1")
+    runtimeOnly("org.quiltmc.parsers:gson:0.3.1")
 }
 
 // mc_dep fields must be in the format 'x', '>=x', '>=x <=y'
@@ -133,7 +121,7 @@ val curseforgeId = findProperty("publish.curseforge")?.toString()?.takeIf { it.i
 // modrinth.token=
 // curseforge.token=
 publishMods {
-    file = project.tasks.remapJar.get().archiveFile
+    file = project.tasks.jar.get().archiveFile
 
     displayName = "${mod.name} ${mod.version}"
     this.version = mod.version.toString()
@@ -232,6 +220,3 @@ if (stonecutter.current.isActive) {
         dependsOn(tasks.named("build"))
     }
 }
-
-fun <T> optionalProp(property: String, block: (String) -> T?): T? =
-    findProperty(property)?.toString()?.takeUnless { it.isBlank() }?.let(block)

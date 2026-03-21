@@ -21,14 +21,11 @@
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "${mcdep}",
-    "java": ">=21",
+    "java": ">=25",
     "fabric-api": "*",
     "yet_another_config_lib_v3": "*"
   },
   "breaks": {
-    "feather": "*",
-    "labymod": "*",
-    "ichor": "*"
   },
   "custom": {
     "modmenu": {

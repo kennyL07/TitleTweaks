@@ -9,7 +9,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -27,61 +27,61 @@ public class GuiMixin {
     @Shadow private Component subtitle;
 
     // from Easeify
-    @ModifyExpressionValue(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"))
+    @ModifyExpressionValue(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"))
     private int disableTitles(int value) {
         if (TitleTweaksConfig.CONFIG.instance().disableTitles) return 0;
         else return value;
     }
 
     // from Easeify
-    @Inject(method = "renderTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
-    private void modifyTitleScale(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
+    private void modifyTitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         // this is a check for MCCIsland's server transition effect
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale && title.toString() != null && !title.toString().equals("literal{\uE000}[style={color=white,font=mcc:gui}]")) {
             final float width = Minecraft.getInstance().font.width(title) * 4.0F + 50F; // 50F chosen as padding
-            if (width > guiGraphics.guiWidth()) {
-                titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
+            if (width > graphics.guiWidth()) {
+                titleScale = (graphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
             }
         }
-        guiGraphics.pose().scale(titleScale, titleScale);
+        graphics.pose().scale(titleScale, titleScale);
     }
 
     // from Easeify
-    @Inject(method = "renderTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 1, shift = At.Shift.AFTER))
-    private void modifySubtitleScale(GuiGraphics guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 1, shift = At.Shift.AFTER))
+    private void modifySubtitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
             final float width = Minecraft.getInstance().font.width(subtitle) * 2.0F + 50F; // 50F chosen as padding
-            if (width > guiGraphics.guiWidth()) {
-                titleScale = (guiGraphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
+            if (width > graphics.guiWidth()) {
+                titleScale = (graphics.guiWidth() / width) * TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
             }
         }
-        guiGraphics.pose().scale(titleScale, titleScale);
+        graphics.pose().scale(titleScale, titleScale);
     }
 
-    @ModifyArg(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 2)
+    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 2)
     private int modifyOpacity(int value) {
         return (int) (TitleTweaksConfig.CONFIG.instance().titleOpacity / 100F * 255F);
     }
 
-    @ModifyArg(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V", ordinal = 0), index = 3)
+    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V", ordinal = 0), index = 3)
     private int modifyTitleVerticalPosition(int y) {
         return y - TitleTweaksConfig.CONFIG.instance().titlePositionOffset;
     }
 
-    @ModifyArg(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V", ordinal = 1), index = 3)
+    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V", ordinal = 1), index = 3)
     private int modifySubtitleVerticalPosition(int y) {
         return y - TitleTweaksConfig.CONFIG.instance().subtitlePositionOffset;
     }
 
-    @WrapOperation(method = "renderTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V"))
-    private void renderWithoutShadow(GuiGraphics instance, Font font, Component text, int x, int y, int xOffset, int color, Operation<Integer> original, @Local(ordinal = 1) int k) {
+    @WrapOperation(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V"))
+    private void renderWithoutShadow(GuiGraphicsExtractor instance, Font font, Component str, int textX, int textY, int textWidth, int textColor, Operation<Void> original, @Local(name = "titleWidth") int titleWidth) {
         if (TitleTweaksConfig.CONFIG.instance().removeTextShadow) {
-            instance.fill(x - 2, y - 2, x + xOffset + 2, y + 9 + 2, k);
-            instance.drawString(font, text, x, y, color, false);
+            instance.fill(textX - 2, textY - 2, textX + textWidth + 2, textY + 9 + 2, titleWidth);
+            instance.text(font, str, textX, textY, textColor, false);
         }
-        else original.call(instance, font, text, x, y, xOffset, color);
+        else original.call(instance, font, str, textX, textY, textWidth, textColor);
     }
 
 }
