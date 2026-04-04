@@ -36,6 +36,7 @@
         "modmenu.curseforge": "${curseforge}"
       },
       "update_checker": true
-    }
+    },
+    "firmament:hide_from_modlist": true
   }
 }

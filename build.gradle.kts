@@ -99,8 +99,8 @@ dependencies {
     include(implementation(libs.mixinconstraints.get())!!)!!
     include(implementation(annotationProcessor(libs.mixinsquared.get())!!)!!)
 
-    implementation("net.fabricmc.fabric-api:fabric-api:${deps.fabricApiVersion}+26.1") //  TODO: revert
-    implementation(fletchingTable.modrinth("yacl", "26.1-pre-1", "fabric")) //  TODO: revert
+    implementation("net.fabricmc.fabric-api:fabric-api:${deps.fabricApiVersion}+${mc.version}")
+    implementation(fletchingTable.modrinth("yacl", mc.version, "fabric"))
     implementation(fletchingTable.modrinth("modmenu", mc.version, "fabric"))
 
     // Required for YACL when gotten through Modrinth
@@ -183,8 +183,8 @@ publishMods {
 
 java {
     // withSourcesJar() // Uncomment if you want sources
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.processResources {

@@ -1,2 +1,1 @@
-- Attempt to fix all instances of full screen fade effects on servers
-- Remove clients from breaks list (though I still expect most to break)
+- Port to 26.1
