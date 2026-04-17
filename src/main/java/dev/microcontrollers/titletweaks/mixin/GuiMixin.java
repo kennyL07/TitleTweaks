@@ -1,5 +1,7 @@
 package dev.microcontrollers.titletweaks.mixin;
 
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -14,7 +16,9 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /*
@@ -50,7 +54,10 @@ public class GuiMixin {
     }
 
     // from Easeify
-    @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 1, shift = At.Shift.AFTER))
+    @Definition(id = "width", method = "Lnet/minecraft/client/gui/Font;width(Lnet/minecraft/network/chat/FormattedText;)I")
+    @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Gui;subtitle:Lnet/minecraft/network/chat/Component;")
+    @Expression("?.width(?.subtitle)")
+    @Inject(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
     private void modifySubtitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
@@ -67,14 +74,20 @@ public class GuiMixin {
         return (int) (TitleTweaksConfig.CONFIG.instance().titleOpacity / 100F * 255F);
     }
 
-    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V", ordinal = 0), index = 3)
-    private int modifyTitleVerticalPosition(int y) {
-        return y - TitleTweaksConfig.CONFIG.instance().titlePositionOffset;
+    @Definition(id = "textWithBackdrop", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")
+    @Definition(id = "title", field = "Lnet/minecraft/client/gui/Gui;title:Lnet/minecraft/network/chat/Component;")
+    @Expression("?.textWithBackdrop(?, ?.title, ?, @(?), ?, ?)")
+    @ModifyExpressionValue(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private int modifyTitleVerticalPosition(int original) {
+        return original - TitleTweaksConfig.CONFIG.instance().titlePositionOffset;
     }
 
-    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V", ordinal = 1), index = 3)
-    private int modifySubtitleVerticalPosition(int y) {
-        return y - TitleTweaksConfig.CONFIG.instance().subtitlePositionOffset;
+    @Definition(id = "textWithBackdrop", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")
+    @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Gui;subtitle:Lnet/minecraft/network/chat/Component;")
+    @Expression("?.textWithBackdrop(?, this.subtitle, ?, @(?), ?, ?)")
+    @ModifyExpressionValue(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private int modifySubtitleVerticalPosition(int original) {
+        return original - TitleTweaksConfig.CONFIG.instance().subtitlePositionOffset;
     }
 
     @WrapOperation(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V"))
