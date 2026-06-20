@@ -17,6 +17,6 @@ public class MinecraftMixin {
 
     @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("HEAD"))
     private void clearTitles(Screen screen, boolean keepResourcePacks, CallbackInfo ci) {
-        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) gui.clearTitles();
+        if (TitleTweaksConfig.CONFIG.instance().clearOnDisconnect) this.gui.hud.clearTitles();
     }
 }

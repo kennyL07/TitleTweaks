@@ -10,8 +10,8 @@ import dev.microcontrollers.titletweaks.config.TitleTweaksConfig;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,8 +26,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
     https://github.com/Polyfrost/Easeify/blob/main/LICENSE
     The code has been updated to 1.20+ and with several fixes
  */
-@Mixin(Gui.class)
-public class GuiMixin {
+@Mixin(Hud.class)
+public class HudMixin {
     @Shadow private Component title;
     @Shadow private Component subtitle;
 
@@ -55,7 +55,7 @@ public class GuiMixin {
 
     // from Easeify
     @Definition(id = "width", method = "Lnet/minecraft/client/gui/Font;width(Lnet/minecraft/network/chat/FormattedText;)I")
-    @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Gui;subtitle:Lnet/minecraft/network/chat/Component;")
+    @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Hud;subtitle:Lnet/minecraft/network/chat/Component;")
     @Expression("?.width(?.subtitle)")
     @Inject(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
     private void modifySubtitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
@@ -75,7 +75,7 @@ public class GuiMixin {
     }
 
     @Definition(id = "textWithBackdrop", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")
-    @Definition(id = "title", field = "Lnet/minecraft/client/gui/Gui;title:Lnet/minecraft/network/chat/Component;")
+    @Definition(id = "title", field = "Lnet/minecraft/client/gui/Hud;title:Lnet/minecraft/network/chat/Component;")
     @Expression("?.textWithBackdrop(?, ?.title, ?, @(?), ?, ?)")
     @ModifyExpressionValue(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
     private int modifyTitleVerticalPosition(int original) {
@@ -83,7 +83,7 @@ public class GuiMixin {
     }
 
     @Definition(id = "textWithBackdrop", method = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;textWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")
-    @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Gui;subtitle:Lnet/minecraft/network/chat/Component;")
+    @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Hud;subtitle:Lnet/minecraft/network/chat/Component;")
     @Expression("?.textWithBackdrop(?, this.subtitle, ?, @(?), ?, ?)")
     @ModifyExpressionValue(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
     private int modifySubtitleVerticalPosition(int original) {
@@ -111,5 +111,4 @@ public class GuiMixin {
         // length 2 cuz idk
         return !(isCustomIcon && text.length() <= 2);
     }
-
 }
