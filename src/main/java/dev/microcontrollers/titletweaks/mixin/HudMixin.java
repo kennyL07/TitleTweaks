@@ -7,7 +7,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.microcontrollers.titletweaks.config.TitleTweaksConfig;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,7 +31,7 @@ public class HudMixin {
     @Shadow private Component subtitle;
 
     // from Easeify
-    @ModifyExpressionValue(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"))
+    @ModifyExpressionValue(method = "extractTitle", at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(JII)I"))
     private int disableTitles(int value) {
         if (TitleTweaksConfig.CONFIG.instance().disableTitles) return 0;
         else return value;
@@ -40,7 +39,7 @@ public class HudMixin {
 
     // from Easeify
     @Inject(method = "extractTitle", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;scale(FF)Lorg/joml/Matrix3x2f;", ordinal = 0, shift = At.Shift.AFTER))
-    private void modifyTitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void modifyTitleScale(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
             if (titletweaks$isNormalTitle(title)) {
@@ -58,7 +57,7 @@ public class HudMixin {
     @Definition(id = "subtitle", field = "Lnet/minecraft/client/gui/Hud;subtitle:Lnet/minecraft/network/chat/Component;")
     @Expression("?.width(?.subtitle)")
     @Inject(method = "extractTitle", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private void modifySubtitleScale(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void modifySubtitleScale(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         float titleScale = TitleTweaksConfig.CONFIG.instance().titleScale / 100F;
         if (TitleTweaksConfig.CONFIG.instance().autoTitleScale) {
             final float width = Minecraft.getInstance().font.width(subtitle) * 2.0F + 50F; // 50F chosen as padding
@@ -69,7 +68,7 @@ public class HudMixin {
         graphics.pose().scale(titleScale, titleScale);
     }
 
-    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"), index = 2)
+    @ModifyArg(method = "extractTitle", at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(JII)I"), index = 2)
     private int modifyOpacity(int value) {
         return (int) (TitleTweaksConfig.CONFIG.instance().titleOpacity / 100F * 255F);
     }
